@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet Dreams Bakery - Premium Cakes & Pastries</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .hero-slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: slideBackground 10s ease-in-out infinite;
+        }
+        
+        @keyframes slideBackground {
+            0%, 100% { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+            33% { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+            66% { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        }
+        
+        .cake-card {
+            transition: all 0.3s ease;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .cake-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .floating-cart {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .admin-panel {
+            display: none;
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .cake-builder {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        
+        .loyalty-badge {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold text-pink-600">🎂 Sweet Dreams</div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#home" class="text-gray-700 hover:text-pink-600 transition">Home</a>
+                        <a href="#products" class="text-gray-700 hover:text-pink-600 transition">Cakes</a>
+                        <a href="#custom" class="text-gray-700 hover:text-pink-600 transition">Custom Orders</a>
+                        <a href="#about" class="text-gray-700 hover:text-pink-600 transition">About</a>
+                        <a href="#contact" class="text-gray-700 hover:text-pink-600 transition">Contact</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search cakes..." class="pl-10 pr-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    <button onclick="toggleWishlist()" class="relative p-2 text-gray-600 hover:text-pink-600">
+                        <i class="fas fa-heart text-xl"></i>
+                        <span id="wishlist-count" class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-600 hover:text-pink-600">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="toggleUserMenu()" class="p-2 text-gray-600 hover:text-pink-600">
+                        <i class="fas fa-user text-xl"></i>
+                    </button>
+                    <button onclick="toggleAdmin()" class="hidden md:block bg-pink-600 text-white px-4 py-2 rounded-full hover:bg-pink-700 transition">
+                        Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-slider text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">Sweet Dreams Come True</h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-90">Premium handcrafted cakes for every special moment</p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <button onclick="scrollToProducts()" class="bg-white text-pink-600 px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition text-lg">
+                    Shop Now
+                </button>
+                <button onclick="openCustomBuilder()" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold hover:bg-white hover:text-pink-600 transition text-lg">
+                    Custom Cake Builder
+                </button>
+            </div>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm">
+                    <i class="fas fa-truck text-4xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Free Delivery</h3>
+                    <p class="opacity-90">On orders above $50</p>
+                </div>
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm">
+                    <i class="fas fa-clock text-4xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Same Day Delivery</h3>
+                    <p class="opacity-90">Order before 2 PM</p>
+                </div>
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm">
+                    <i class="fas fa-award text-4xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Premium Quality</h3>
+                    <p class="opacity-90">Fresh ingredients daily</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Browse Categories</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                <div onclick="filterProducts('birthday')" class="category-card text-center p-6 bg-gradient-to-br from-pink-100 to-pink-200 rounded-2xl cursor-pointer hover:shadow-lg transition">
+                    <div class="text-4xl mb-3">🎂</div>
+                    <h3 class="font-semibold text-gray-800">Birthday</h3>
+                </div>
+                <div onclick="filterProducts('wedding')" class="category-card text-center p-6 bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl cursor-pointer hover:shadow-lg transition">
+                    <div class="text-4xl mb-3">💒</div>
+                    <h3 class="font-semibold text-gray-800">Wedding</h3>
+                </div>
+                <div onclick="filterProducts('anniversary')" class="category-card text-center p-6 bg-gradient-to-br from-red-100 to-red-200 rounded-2xl cursor-pointer hover:shadow-lg transition">
+                    <div class="text-4xl mb-3">💕</div>
+                    <h3 class="font-semibold text-gray-800">Anniversary</h3>
+                </div>
+                <div onclick="filterProducts('kids')" class="category-card text-center p-6 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-2xl cursor-pointer hover:shadow-lg transition">
+                    <div class="text-4xl mb-3">🧸</div>
+                    <h3 class="font-semibold text-gray-800">Kids</h3>
+                </div>
+                <div onclick="filterProducts('pastries')" class="category-card text-center p-6 bg-gradient-to-br from-orange-100 to-orange-200 rounded-2xl cursor-pointer hover:shadow-lg transition">
+                    <div class="text-4xl mb-3">🥐</div>
+                    <h3 class="font-semibold text-gray-800">Pastries</h3>
+                </div>
+                <div onclick="filterProducts('custom')" class="category-card text-center p-6 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl cursor-pointer hover:shadow-lg transition">
+                    <div class="text-4xl mb-3">✨</div>
+                    <h3 class="font-semibold text-gray-800">Custom</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800">Featured Cakes</h2>
+                <div class="flex space-x-4">
+                    <select id="sort-select" onchange="sortProducts()" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Highest Rated</option>
+                    </select>
+                    <button onclick="toggleView()" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <button onclick="loadMoreProducts()" class="bg-pink-600 text-white px-8 py-3 rounded-full hover:bg-pink-700 transition">
+                    Load More Products
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Cake Builder -->
+    <section id="custom" class="py-16 cake-builder">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Custom Cake Builder</h2>
+            <div class="bg-white rounded-3xl shadow-2xl p-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6">Design Your Perfect Cake</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Cake Size</label>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <button onclick="selectSize('small')" class="size-btn p-3 border-2 rounded-lg text-center hover:border-pink-500 transition" data-size="small">
+                                        <div class="text-2xl">🎂</div>
+                                        <div class="text-sm">Small (6")</div>
+                                        <div class="text-sm font-semibold">$25</div>
+                                    </button>
+                                    <button onclick="selectSize('medium')" class="size-btn p-3 border-2 rounded-lg text-center hover:border-pink-500 transition" data-size="medium">
+                                        <div class="text-3xl">🎂</div>
+                                        <div class="text-sm">Medium (8")</div>
+                                        <div class="text-sm font-semibold">$45</div>
+                                    </button>
+                                    <button onclick="selectSize('large')" class="size-btn p-3 border-2 rounded-lg text-center hover:border-pink-500 transition" data-size="large">
+                                        <div class="text-4xl">🎂</div>
+                                        <div class="text-sm">Large (10")</div>
+                                        <div class="text-sm font-semibold">$65</div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Flavor</label>
+                                <select id="flavor-select" onchange="updateCustomPrice()" class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+                                    <option value="vanilla">Vanilla (+$0)</option>
+                                    <option value="chocolate">Chocolate (+$5)</option>
+                                    <option value="strawberry">Strawberry (+$5)</option>
+                                    <option value="red-velvet">Red Velvet (+$10)</option>
+                                    <option value="lemon">Lemon (+$5)</option>
+                                    <option value="carrot">Carrot (+$8)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Frosting</label>
+                                <select id="frosting-select" onchange="updateCustomPrice()" class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+                                    <option value="buttercream">Buttercream (+$0)</option>
+                                    <option value="cream-cheese">Cream Cheese (+$5)</option>
+                                    <option value="fondant">Fondant (+$15)</option>
+                                    <option value="whipped">Whipped Cream (+$3)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Toppings</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" onchange="updateCustomPrice()" class="topping-checkbox" data-price="5">
+                                        <span>Fresh Berries (+$5)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" onchange="updateCustomPrice()" class="topping-checkbox" data-price="8">
+                                        <span>Chocolate Chips (+$8)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" onchange="updateCustomPrice()" class="topping-checkbox" data-price="10">
+                                        <span>Edible Flowers (+$10)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" onchange="updateCustomPrice()" class="topping-checkbox" data-price="12">
+                                        <span>Gold Leaf (+$12)</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Personal Message</label>
+                                <textarea id="custom-message" placeholder="Enter your message here..." class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" rows="3"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Delivery Date</label>
+                                <input type="date" id="delivery-date" class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-2xl p-6">
+                        <h3 class="text-xl font-semibold mb-4">Order Summary</h3>
+                        <div id="custom-summary" class="space-y-3 mb-6">
+                            <div class="flex justify-between">
+                                <span>Base Price:</span>
+                                <span id="base-price">$0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Extras:</span>
+                                <span id="extras-price">$0</span>
+                            </div>
+                            <hr>
+                            <div class="flex justify-between font-semibold text-lg">
+                                <span>Total:</span>
+                                <span id="total-price">$0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-2">Preview</h4>
+                            <div class="bg-white p-4 rounded-lg text-center">
+                                <div class="text-6xl mb-2">🎂</div>
+                                <div id="cake-preview" class="text-sm text-gray-600">Select options to see preview</div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="addCustomToCart()" class="w-full bg-pink-600 text-white py-3 rounded-lg hover:bg-pink-700 transition font-semibold">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loyalty Program -->
+    <section class="py-16 bg-gradient-to-r from-purple-600 to-pink-600 text-white">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-8">Sweet Rewards Program</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm">
+                    <div class="loyalty-badge w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-star text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Earn Points</h3>
+                    <p class="opacity-90">Get 1 point for every $1 spent</p>
+                </div>
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm">
+                    <div class="loyalty-badge w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-gift text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Redeem Rewards</h3>
+                    <p class="opacity-90">100 points = $10 off your order</p>
+                </div>
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm">
+                    <div class="loyalty-badge w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-crown text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">VIP Benefits</h3>
+                    <p class="opacity-90">Exclusive offers and early access</p>
+                </div>
+            </div>
+            <div class="mt-8">
+                <div class="bg-white bg-opacity-20 p-6 rounded-2xl backdrop-blur-sm inline-block">
+                    <h3 class="text-xl font-semibold mb-2">Your Points: <span id="user-points">0</span></h3>
+                    <button onclick="joinLoyalty()" class="bg-white text-purple-600 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition">
+                        Join Now - It's Free!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">What Our Customers Say</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-pink-500 rounded-full flex items-center justify-center text-white font-semibold">S</div>
+                        <div class="ml-4">
+                            <h4 class="font-semibold">Sarah Johnson</h4>
+                            <div class="text-yellow-500">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">"Absolutely amazing! The custom birthday cake was perfect and delivered right on time. My daughter loved it!"</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-semibold">M</div>
+                        <div class="ml-4">
+                            <h4 class="font-semibold">Mike Chen</h4>
+                            <div class="text-yellow-500">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">"Best wedding cake ever! The design was exactly what we wanted and it tasted incredible. Highly recommend!"</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold">E</div>
+                        <div class="ml-4">
+                            <h4 class="font-semibold">Emily Davis</h4>
+                            <div class="text-yellow-500">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">"The loyalty program is fantastic! I've saved so much money and the quality is always top-notch."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4">🎂 Sweet Dreams</h3>
+                    <p class="text-gray-300 mb-4">Premium handcrafted cakes and pastries for every special occasion.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-facebook text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#home" class="hover:text-white">Home</a></li>
+                        <li><a href="#products" class="hover:text-white">Products</a></li>
+                        <li><a href="#custom" class="hover:text-white">Custom Orders</a></li>
+                        <li><a href="#" class="hover:text-white">Track Order</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Customer Service</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white">Shipping Info</a></li>
+                        <li><a href="#" class="hover:text-white">Returns</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Newsletter</h4>
+                    <p class="text-gray-300 mb-4">Subscribe for exclusive offers and updates!</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email" class="flex-1 px-4 py-2 rounded-l-lg text-gray-800">
+                        <button class="bg-pink-600 px-4 py-2 rounded-r-lg hover:bg-pink-700 transition">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2024 Sweet Dreams Bakery. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Cart -->
+    <div class="floating-cart">
+        <button onclick="toggleCart()" class="bg-pink-600 text-white p-4 rounded-full shadow-lg hover:bg-pink-700 transition">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="floating-cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center">0</span>
+        </button>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal">
+        <div class="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Shopping Cart</h2>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="space-y-4 mb-6">
+                <!-- Cart items will be dynamically loaded here -->
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xl font-semibold">Total: $<span id="cart-total">0.00</span></span>
+                </div>
+                <div class="space-y-3">
+                    <button onclick="proceedToCheckout()" class="w-full bg-pink-600 text-white py-3 rounded-lg hover:bg-pink-700 transition font-semibold">
+                        Proceed to Checkout
+                    </button>
+                    <button onclick="toggleCart()" class="w-full border border-gray-300 py-3 rounded-lg hover:bg-gray-50 transition">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="admin-panel fixed top-0 left-0 w-full h-full bg-white z-50 overflow-y-auto">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+                <button onclick="toggleAdmin()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition">
+                    Close
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-blue-500 text-white p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold">Total Orders</h3>
+                    <p class="text-3xl font-bold" id="total-orders">156</p>
+                </div>
+                <div class="bg-green-500 text-white p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold">Revenue</h3>
+                    <p class="text-3xl font-bold" id="total-revenue">$12,450</p>
+                </div>
+                <div class="bg-purple-500 text-white p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold">Products</h3>
+                    <p class="text-3xl font-bold" id="total-products">48</p>
+                </div>
+                <div class="bg-orange-500 text-white p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold">Customers</h3>
+                    <p class="text-3xl font-bold" id="total-customers">892</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white border rounded-lg p-6">
+                    <h2 class="text-xl font-semibold mb-4">Recent Orders</h2>
+                    <div id="admin-orders" class="space-y-4">
+                        <!-- Orders will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="bg-white border rounded-lg p-6">
+                    <h2 class="text-xl font-semibold mb-4">Product Management</h2>
+                    <button onclick="showAddProduct()" class="bg-pink-600 text-white px-4 py-2 rounded-lg hover:bg-pink-700 transition mb-4">
+                        Add New Product
+                    </button>
+                    <div id="admin-products" class="space-y-4">
+                        <!-- Products will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-3"></i>
+            <span id="notification-text">Item added to cart!</span>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let cart = [];
+        let wishlist = [];
+        let products = [];
+        let orders = [];
+        let userPoints = 0;
+        let customCakeConfig = {
+            size: null,
+            flavor: 'vanilla',
+            frosting: 'buttercream',
+            toppings: [],
+            message: '',
+            deliveryDate: ''
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeProducts();
+            loadCartFromStorage();
+            loadWishlistFromStorage();
+            loadUserPoints();
+            updateCartDisplay();
+            updateWishlistDisplay();
+            setMinDeliveryDate();
+        });
+
+        // Product data
+        function initializeProducts() {
+            products = [
+                {
+                    id: 1,
+                    name: "Classic Chocolate Birthday Cake",
+                    category: "birthday",
+                    price: 35,
+                    rating: 4.8,
+                    image: "🍫",
+                    description: "Rich chocolate cake with buttercream frosting",
+                    inStock: true
+                },
+                {
+                    id: 2,
+                    name: "Elegant Wedding Cake",
+                    category: "wedding",
+                    price: 150,
+                    rating: 4.9,
+                    image: "💒",
+                    description: "Three-tier vanilla cake with fondant decoration",
+                    inStock: true
+                },
+                {
+                    id: 3,
+                    name: "Romantic Anniversary Cake",
+                    category: "anniversary",
+                    price: 45,
+                    rating: 4.7,
+                    image: "💕",
+                    description: "Heart-shaped red velvet cake with cream cheese frosting",
+                    inStock: true
+                },
+                {
+                    id: 4,
+                    name: "Fun Kids Unicorn Cake",
+                    category: "kids",
+                    price: 40,
+                    rating: 4.9,
+                    image: "🦄",
+                    description: "Colorful rainbow cake with unicorn decorations",
+                    inStock: true
+                },
+                {
+                    id: 5,
+                    name: "Fresh Strawberry Pastry",
+                    category: "pastries",
+                    price: 8,
+                    rating: 4.6,
+                    image: "🍓",
+                    description: "Flaky pastry with fresh strawberries and cream",
+                    inStock: true
+                },
+                {
+                    id: 6,
+                    name: "Custom Designer Cake",
+                    category: "custom",
+                    price: 80,
+                    rating: 5.0,
+                    image: "✨",
+                    description: "Fully customizable cake with your design",
+                    inStock: true
+                }
+            ];
+            
+            displayProducts(products);
+        }
+
+        // Display products
+        function displayProducts(productsToShow) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            
+            productsToShow.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.appendChild(productCard);
+            });
+        }
+
+        // Create product card
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'cake-card bg-white shadow-lg hover:shadow-xl transition-all duration-300';
+            
+            card.innerHTML = `
+                <div class="relative">
+                    <div class="text-8xl text-center py-8 bg-gradient-to-br from-pink-50 to-purple-50">${product.image}</div>
+                    <button onclick="toggleWishlistItem(${product.id})" class="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:bg-pink-50 transition">
+                        <i class="fas fa-heart ${wishlist.includes(product.id) ? 'text-pink-500' : 'text-gray-300'}"></i>
+                    </button>
+                    ${!product.inStock ? '<div class="absolute top-4 left-4 bg-red-500 text-white px-2 py-1 rounded text-sm">Out of Stock</div>' : ''}
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold mb-2">${product.name}</h3>
+                    <p class="text-gray-600 mb-3">${product.description}</p>
+                    <div class="flex items-center mb-3">
+                        <div class="text-yellow-500 mr-2">
+                            ${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}
+                        </div>
+                        <span class="text-sm text-gray-500">(${product.rating})</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-pink-600">$${product.price}</span>
+                        <button onclick="addToCart(${product.id})" ${!product.inStock ? 'disabled' : ''} 
+                                class="bg-pink-600 text-white px-6 py-2 rounded-full hover:bg-pink-700 transition ${!product.inStock ? 'opacity-50 cursor-not-allowed' : ''}">
+                            ${product.inStock ? 'Add to Cart' : 'Out of Stock'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Filter products by category
+        function filterProducts(category) {
+            const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+            displayProducts(filtered);
+        }
+
+        // Sort products
+        function sortProducts() {
+            const sortBy = document.getElementById('sort-select').value;
+            let sorted = [...products];
+            
+            switch(sortBy) {
+                case 'price-low':
+                    sorted.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    sorted.sort((a, b) => b.price - a.price);
+                    break;
+                case 'rating':
+                    sorted.sort((a, b) => b.rating - a.rating);
+                    break;
+                default:
+                    // Keep original order for featured
+                    break;
+            }
+            
+            displayProducts(sorted);
+        }
+
+        // Cart functionality
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || !product.inStock) return;
+            
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+            saveCartToStorage();
+            showNotification('Item added to cart!');
+            
+            // Add loyalty points
+            userPoints += Math.floor(product.price);
+            updateUserPoints();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+            saveCartToStorage();
+            showNotification('Item removed from cart!');
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartDisplay();
+                    saveCartToStorage();
+                }
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            document.getElementById('cart-count').textContent = cartCount;
+            document.getElementById('floating-cart-count').textContent = cartCount;
+            document.getElementById('cart-total').textContent = cartTotal.toFixed(2);
+            
+            const cartItems = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center py-8">Your cart is empty</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between p-4 border rounded-lg">
+                        <div class="flex items-center space-x-4">
+                            <div class="text-3xl">${item.image}</div>
+                            <div>
+                                <h4 class="font-semibold">${item.name}</h4>
+                                <p class="text-gray-600">$${item.price}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300">-</button>
+                            <span class="font-semibold">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300">+</button>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 ml-4">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Wishlist functionality
+        function toggleWishlistItem(productId) {
+            const index = wishlist.indexOf(productId);
+            if (index > -1) {
+                wishlist.splice(index, 1);
+                showNotification('Removed from wishlist!');
+            } else {
+                wishlist.push(productId);
+                showNotification('Added to wishlist!');
+            }
+            
+            updateWishlistDisplay();
+            saveWishlistToStorage();
+            
+            // Update heart icon in product card
+            const heartIcon = document.querySelector(`button[onclick="toggleWishlistItem(${productId})"] i`);
+            if (heartIcon) {
+                heartIcon.className = wishlist.includes(productId) ? 'fas fa-heart text-pink-500' : 'fas fa-heart text-gray-300';
+            }
+        }
+
+        function updateWishlistDisplay() {
+            document.getElementById('wishlist-count').textContent = wishlist.length;
+        }
+
+        // Custom cake builder
+        function selectSize(size) {
+            customCakeConfig.size = size;
+            
+            // Update UI
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.remove('border-pink-500', 'bg-pink-50');
+            });
+            document.querySelector(`[data-size="${size}"]`).classList.add('border-pink-500', 'bg-pink-50');
+            
+            updateCustomPrice();
+        }
+
+        function updateCustomPrice() {
+            let basePrice = 0;
+            let extrasPrice = 0;
+            
+            // Size pricing
+            if (customCakeConfig.size === 'small') basePrice = 25;
+            else if (customCakeConfig.size === 'medium') basePrice = 45;
+            else if (customCakeConfig.size === 'large') basePrice = 65;
+            
+            // Flavor pricing
+            const flavor = document.getElementById('flavor-select').value;
+            customCakeConfig.flavor = flavor;
+            if (flavor === 'chocolate' || flavor === 'strawberry' || flavor === 'lemon') extrasPrice += 5;
+            else if (flavor === 'red-velvet') extrasPrice += 10;
+            else if (flavor === 'carrot') extrasPrice += 8;
+            
+            // Frosting pricing
+            const frosting = document.getElementById('frosting-select').value;
+            customCakeConfig.frosting = frosting;
+            if (frosting === 'cream-cheese') extrasPrice += 5;
+            else if (frosting === 'fondant') extrasPrice += 15;
+            else if (frosting === 'whipped') extrasPrice += 3;
+            
+            // Toppings pricing
+            customCakeConfig.toppings = [];
+            document.querySelectorAll('.topping-checkbox:checked').forEach(checkbox => {
+                const price = parseInt(checkbox.dataset.price);
+                extrasPrice += price;
+                customCakeConfig.toppings.push(checkbox.parentElement.textContent.trim());
+            });
+            
+            const total = basePrice + extrasPrice;
+            
+            document.getElementById('base-price').textContent = `$${basePrice}`;
+            document.getElementById('extras-price').textContent = `$${extrasPrice}`;
+            document.getElementById('total-price').textContent = `$${total}`;
+            
+            updateCakePreview();
+        }
+
+        function updateCakePreview() {
+            const preview = document.getElementById('cake-preview');
+            if (customCakeConfig.size) {
+                const sizeText = customCakeConfig.size.charAt(0).toUpperCase() + customCakeConfig.size.slice(1);
+                const flavorText = customCakeConfig.flavor.replace('-', ' ');
+                preview.textContent = `${sizeText} ${flavorText} cake with ${customCakeConfig.frosting} frosting`;
+            }
+        }
+
+        function addCustomToCart() {
+            if (!customCakeConfig.size) {
+                showNotification('Please select a cake size!', 'error');
+                return;
+            }
+            
+            const message = document.getElementById('custom-message').value;
+            const deliveryDate = document.getElementById('delivery-date').value;
+            
+            customCakeConfig.message = message;
+            customCakeConfig.deliveryDate = deliveryDate;
+            
+            const totalPrice = parseInt(document.getElementById('total-price').textContent.replace('$', ''));
+            
+            cart.push({
+                id: Date.now(), // Unique ID for custom cakes
+                name: `Custom ${customCakeConfig.size} Cake`,
+                price: totalPrice,
+                image: '✨',
+                quantity: 1,
+                isCustom: true,
+                config: {...customCakeConfig}
+            });
+            
+            updateCartDisplay();
+            saveCartToStorage();
+            showNotification('Custom cake added to cart!');
+            
+            // Add loyalty points
+            userPoints += Math.floor(totalPrice);
+            updateUserPoints();
+        }
+
+        function setMinDeliveryDate() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('delivery-date').min = tomorrow.toISOString().split('T')[0];
+        }
+
+        // Loyalty program
+        function joinLoyalty() {
+            showNotification('Welcome to Sweet Rewards! You\'ve earned 50 bonus points!');
+            userPoints += 50;
+            updateUserPoints();
+        }
+
+        function updateUserPoints() {
+            document.getElementById('user-points').textContent = userPoints;
+            localStorage.setItem('userPoints', userPoints);
+        }
+
+        function loadUserPoints() {
+            const saved = localStorage.getItem('userPoints');
+            if (saved) {
+                userPoints = parseInt(saved);
+                updateUserPoints();
+            }
+        }
+
+        // Modal functions
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('active');
+        }
+
+        function toggleAdmin() {
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('active');
+            if (panel.classList.contains('active')) {
+                loadAdminData();
+            }
+        }
+
+        function openCustomBuilder() {
+            document.getElementById('custom').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Admin functions
+        function loadAdminData() {
+            // Load recent orders
+            const adminOrders = document.getElementById('admin-orders');
+            adminOrders.innerHTML = `
+                <div class="border-b pb-3 mb-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">Order #1234</h4>
+                            <p class="text-sm text-gray-600">Custom Wedding Cake - $150</p>
+                        </div>
+                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">Completed</span>
+                    </div>
+                </div>
+                <div class="border-b pb-3 mb-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">Order #1235</h4>
+                            <p class="text-sm text-gray-600">Birthday Cake - $35</p>
+                        </div>
+                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm">Processing</span>
+                    </div>
+                </div>
+                <div class="border-b pb-3 mb-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">Order #1236</h4>
+                            <p class="text-sm text-gray-600">Kids Unicorn Cake - $40</p>
+                        </div>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">Pending</span>
+                    </div>
+                </div>
+            `;
+            
+            // Load products for management
+            const adminProducts = document.getElementById('admin-products');
+            adminProducts.innerHTML = products.slice(0, 3).map(product => `
+                <div class="border-b pb-3 mb-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">${product.name}</h4>
+                            <p class="text-sm text-gray-600">$${product.price} - Stock: ${product.inStock ? 'Available' : 'Out'}</p>
+                        </div>
+                        <div class="space-x-2">
+                            <button class="text-blue-600 hover:text-blue-800">Edit</button>
+                            <button class="text-red-600 hover:text-red-800">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Checkout process
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty!', 'error');
+                return;
+            }
+            
+            // Simulate checkout process
+            showNotification('Redirecting to secure checkout...', 'info');
+            
+            setTimeout(() => {
+                // Simulate successful order
+                const orderNumber = Math.floor(Math.random() * 10000) + 1000;
+                showNotification(`Order #${orderNumber} placed successfully! Thank you for your purchase!`);
+                
+                // Clear cart
+                cart = [];
+                updateCartDisplay();
+                saveCartToStorage();
+                toggleCart();
+            }, 2000);
+        }
+
+        // Utility functions
+        function scrollToProducts() {
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function loadMoreProducts() {
+            // Simulate loading more products
+            showNotification('Loading more delicious cakes...', 'info');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notification-text');
+            
+            text.textContent = message;
+            
+            // Set color based on type
+            notification.className = `notification ${
+                type === 'error' ? 'bg-red-500' : 
+                type === 'info' ? 'bg-blue-500' : 
+                'bg-green-500'
+            } text-white px-6 py-4 rounded-lg shadow-lg show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Storage functions
+        function saveCartToStorage() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function loadCartFromStorage() {
+            const saved = localStorage.getItem('cart');
+            if (saved) {
+                cart = JSON.parse(saved);
+            }
+        }
+
+        function saveWishlistToStorage() {
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        }
+
+        function loadWishlistFromStorage() {
+            const saved = localStorage.getItem('wishlist');
+            if (saved) {
+                wishlist = JSON.parse(saved);
+            }
+        }
+
+        // Additional interactive features
+        function toggleView() {
+            // Toggle between grid and list view
+            const grid = document.getElementById('products-grid');
+            grid.classList.toggle('grid-cols-1');
+            grid.classList.toggle('md:grid-cols-2');
+            grid.classList.toggle('lg:grid-cols-3');
+            grid.classList.toggle('xl:grid-cols-4');
+        }
+
+        function toggleWishlist() {
+            showNotification('Wishlist feature - showing your saved items!', 'info');
+        }
+
+        function toggleUserMenu() {
+            showNotification('User menu - Login/Register options available!', 'info');
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987df3a0539f5500',t:'MTc1OTM0MjU5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
